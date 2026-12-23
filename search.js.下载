@@ -1,0 +1,11 @@
+(function(){
+  var form=document.querySelector('.folio-search');
+  if(!form)return;
+  var input=form.querySelector('input');
+  if(!input)return;
+  var sug = form.querySelector('.folio-sug');
+  input.addEventListener('focus',function(){form.classList.add('folio-open');});
+  input.addEventListener('blur',function(){setTimeout(function(){form.classList.remove('folio-open');},150);});
+  /* 保持输入框聚焦，避免点击推荐项时下拉提前收起 */
+  sug.addEventListener('mousedown',function(e){e.preventDefault();});
+})();

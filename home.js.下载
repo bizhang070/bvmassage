@@ -1,0 +1,133 @@
+var MAC={
+    'Url': document.URL,
+    'Title': document.title,
+    'UserAgent' : function(){
+        var ua = navigator.userAgent;//navigator.appVersion
+        return {
+            'mobile': !!ua.match(/AppleWebKit.*Mobile.*/), //是否为移动终端
+            'ios': !!ua.match(/\(i[^;]+;( U;)? CPU.+Mac OS X/), //ios终端
+            'android': ua.indexOf('Android') > -1 || ua.indexOf('Linux') > -1, //android终端或者uc浏览器
+            'iPhone': ua.indexOf('iPhone') > -1 || ua.indexOf('Mac') > -1, //是否为iPhone或者QQHD浏览器
+            'iPad': ua.indexOf('iPad') > -1, //是否iPad
+            'trident': ua.indexOf('Trident') > -1, //IE内核
+            'presto': ua.indexOf('Presto') > -1, //opera内核
+            'webKit': ua.indexOf('AppleWebKit') > -1, //苹果、谷歌内核
+            'gecko': ua.indexOf('Gecko') > -1 && ua.indexOf('KHTML') == -1, //火狐内核
+            'weixin': ua.indexOf('MicroMessenger') > -1 //是否微信 ua.match(/MicroMessenger/i) == "micromessenger",
+        };
+    }(),    
+    'Ajax':function(url,type,dataType,data,sfun,efun,cfun){
+        type=type||'get';
+        dataType=dataType||'json';
+        data=data||'';
+        efun=efun||'';
+        cfun=cfun||'';
+
+        $.ajax({
+            url:url,
+            type:type,
+            dataType:dataType,
+            data:data,
+            timeout: 5000,
+            beforeSend:function(XHR){
+
+            },
+            error:function(XHR,textStatus,errorThrown){
+                if(efun) efun(XHR,textStatus,errorThrown);
+            },
+            success:function(data){
+                sfun(data);
+            },
+            complete:function(XHR, TS){
+                if(cfun) cfun(XHR, TS);
+            }
+        })
+    },    
+    'Image':{
+        'Lazyload':{
+            'Show': function(){
+                try { $("img.lazy").lazyload(); }catch(e){};
+            },
+            'Box': function($id){
+                $("img.lazy").lazyload({
+                    container: $("#"+$id)
+                });
+            }
+        }
+    },
+    'PageGo':{
+        'Init':function() {
+            $('.mac_page_go').click(function () {
+                var that =$(this);
+                var url = that.attr('data-url');
+                var total = parseInt(that.attr('data-total'));
+                var sp = that.attr('data-sp');
+                var page= parseInt($('#page').val());
+
+                if(page>0&&(page<=total)){
+                    url=url.replace(sp + 'PAGELINK',sp + page).replace('PAGELINK',page);
+                    location.href=url;
+                }
+                return false;
+            });
+        }
+    },
+    'Hits': {
+        'Init':function() {
+            if($('.mac_hits').length==0){
+                return;
+            }
+            var $that = $(".mac_hits");
+
+            MAC.Ajax(maccms.path + '/index.php/ajax/hits?mid='+$that.attr("data-mid")+'&id='+$that.attr("data-id")+'&type=update','get','json','',function(r){
+                
+            });
+
+        }
+    },    
+    'AdsWrap':function(w,h,n){
+        document.writeln('<img width="'+w+'" height="'+h+'" alt="'+n+'" style="background-color: #CCCCCC" />');
+    },
+    'Css':function($url){
+        $("<link>").attr({ rel: "stylesheet",type: "text/css",href: $url}).appendTo("head");
+    },
+    'Js':function($url){
+        $.getScript($url, function(response, status) {
+
+        });
+    },     
+    'Error':function(tab,id,name){
+
+    },
+    'AddEm':function(obj,i){
+        var oldtext = $(obj).val();
+        $(obj).val( oldtext + '[em:' + i +']' );
+    },
+    'Remaining':function(obj,len,show){
+        var count = len - $(obj).val().length;
+        if(count < 0){
+            count = 0;
+            $(obj).val($(obj).val().substr(0,200));
+        }
+        $(show).text(count);
+    }    
+}
+function isIPhone() {
+	var userAgent = navigator.userAgent;
+	var isIOS = /(iPad|iPhone|iPod)/g.test(userAgent) && !window.MSStream;
+	return isIOS;
+}
+$(function(){
+    //异步加载图片初始化
+    MAC.Image.Lazyload.Show(); 
+    //点击数量
+    MAC.Hits.Init();	
+	 
+	//if (isIPhone()) {
+	//	$(".app_btn").css("cssText", "display: none !important");		
+	//	$(".download_app_btn").css("cssText", "display: none !important");
+	//} 
+	$(".app_btn, .download_app_btn").click(function () {
+		window.location.href = maccms.appurl		
+	});
+});

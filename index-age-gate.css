@@ -1,0 +1,24 @@
+html.index-age-locked,html.index-age-locked body{overflow:hidden!important;overscroll-behavior:none}
+.index-age-overlay{--age-bg:#fff;--age-text:#1a1a1a;--age-muted:#666;--age-accent:#ffe111;--age-button-text:#111;--age-space:24px;position:fixed;top:0;right:0;bottom:0;left:0;height:100vh;height:100dvh;z-index:2147483000;display:flex;align-items:center;justify-content:center;overflow:auto;padding:var(--age-space) 16px;padding:calc(var(--age-space) + env(safe-area-inset-top,0px)) calc(16px + env(safe-area-inset-right,0px)) calc(var(--age-space) + env(safe-area-inset-bottom,0px)) calc(16px + env(safe-area-inset-left,0px));background:rgba(0,0,0,.76);box-sizing:border-box;color:var(--age-text);font:16px/1.8 "Microsoft YaHei",system-ui,sans-serif;isolation:isolate}
+.index-age-overlay[data-age-theme="light"]{--age-accent:#1a6dff;--age-button-text:#fff}
+.index-age-overlay[data-age-theme="blue"]{--age-bg:#1b1f27;--age-text:#edf1f8;--age-muted:#b5bfd0;--age-accent:#8dbaff}
+.index-age-overlay[data-age-theme="mint"]{--age-bg:#18202c;--age-text:#f0f5fb;--age-muted:#a8b8c8;--age-accent:#8fe6d7}
+/* 跟随各模板现有配色变量，缺少模板样式时使用对应默认色。 */
+.index-age-overlay[data-age-theme="purple"]{--age-bg:var(--nx-card,#15151f);--age-text:var(--nx-ink,#f4f4f8);--age-muted:var(--nx-sub,#a7a7bd);--age-accent:var(--nx-acc,#a855f7);--age-button-text:#fff;--age-button-bg:var(--nx-grad,linear-gradient(135deg,#8b5cf6,#ec4899))}
+.index-age-overlay[data-age-theme="amber"]{--age-bg:var(--panel,#211a13);--age-text:var(--copy,#f0e8dc);--age-muted:var(--copy2,#a99880);--age-accent:var(--spark,#e8a13c);--age-button-text:#1a1209}
+.index-age-overlay[data-age-theme="red"]{--age-bg:var(--tile,#1c222d);--age-text:var(--fg,#e9edf3);--age-muted:var(--fg2,#9aa7b8);--age-accent:var(--red,#e02b3f);--age-button-text:#fff}
+/* 外层高度兼容旧版 vh；弹窗限制在扣除安全区后的可用高度内，横屏时内部滚动。 */
+.index-age-dialog{box-sizing:border-box;flex-shrink:0;min-width:0;width:100%;max-width:504px;max-height:100%;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;overflow-wrap:break-word;padding:30px 24px;background:var(--age-bg);color:var(--age-text);border-radius:10px;box-shadow:0 12px 50px rgba(0,0,0,.35);text-align:center;outline:none}
+.index-age-icon{display:flex;align-items:center;justify-content:center;width:48px;height:48px;margin:0 auto 12px;border-radius:50%;background:var(--age-text);color:var(--age-bg);font-size:36px;font-weight:800;line-height:1}
+.index-age-dialog h2{margin:0 0 4px;font-size:22px;font-weight:700;line-height:1.5;color:var(--age-text)}
+.index-age-question{margin:0 0 20px;font-size:20px;font-weight:700;color:var(--age-text)}
+.index-age-dialog #index-age-description{margin:18px 0 22px;color:var(--age-muted);text-align:left;line-height:1.9;font-size:16px}
+.index-age-actions{display:flex;flex-direction:column;gap:16px}
+.index-age-actions button{box-sizing:border-box;display:block;width:100%;min-height:56px;padding:12px 20px;border:1px solid var(--age-text);border-radius:999px;background:transparent;color:var(--age-text);font:700 19px/1.5 "Microsoft YaHei",system-ui,sans-serif;cursor:pointer;white-space:normal}
+.index-age-actions [data-age-accept]{background:var(--age-button-bg,var(--age-accent));border-color:var(--age-accent);color:var(--age-button-text)}
+.index-age-actions button:hover{filter:brightness(.94)}
+.index-age-actions button:focus-visible{outline:3px solid var(--age-accent);outline-offset:4px}
+.index-age-declined{background:#10151e}
+.index-age-declined .index-age-dialog #index-age-description{text-align:center;margin-bottom:0}
+@media(max-width:480px){.index-age-dialog{padding:24px 18px}.index-age-dialog h2{font-size:21px}.index-age-question{font-size:18px}.index-age-actions button{font-size:18px}.index-age-overlay{--age-space:16px}}
+@media(max-height:480px){.index-age-overlay{--age-space:12px}.index-age-dialog{padding:18px}.index-age-icon{width:36px;height:36px;font-size:28px;margin-bottom:8px}.index-age-question{margin-bottom:12px}.index-age-dialog #index-age-description{margin:12px 0 16px}.index-age-actions{gap:12px}}

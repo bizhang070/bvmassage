@@ -1,0 +1,98 @@
+(function () {
+  'use strict';
+  // 同一页面仅初始化一次，避免重复引入时创建多个弹窗及事件监听。
+  if (window.__blIndexAgeGateInitialized) return;
+  window.__blIndexAgeGateInitialized = true;
+  var script = document.currentScript;
+  var theme = script ? script.getAttribute('data-age-theme') : 'yellow';
+  var cookieName = 'bl_home_age_confirmed';
+  var overlay = null;
+  var previousFocus = null;
+  var background = [];
+  var declined = false;
+
+  function confirmed() {
+    return document.cookie.split(';').some(function (part) {
+      return part.trim() === cookieName + '=1';
+    });
+  }
+
+  function close() {
+    if (!overlay) return;
+    background.forEach(function (entry) {
+      entry.node.inert = entry.inert;
+      if (entry.aria === null) entry.node.removeAttribute('aria-hidden');
+      else entry.node.setAttribute('aria-hidden', entry.aria);
+    });
+    background = [];
+    overlay.remove();
+    overlay = null;
+    document.documentElement.classList.remove('index-age-locked');
+    if (previousFocus && previousFocus.isConnected) previousFocus.focus();
+  }
+
+  function show() {
+    if (overlay || confirmed()) return;
+    declined = false;
+    previousFocus = document.activeElement;
+    overlay = document.createElement('div');
+    overlay.className = 'index-age-overlay';
+    overlay.setAttribute('data-age-theme', /^(yellow|light|blue|mint|purple|amber|red)$/.test(theme) ? theme : 'yellow');
+    overlay.innerHTML = '<section class="index-age-dialog" role="dialog" aria-modal="true" aria-labelledby="index-age-title" aria-describedby="index-age-description" tabindex="-1">' +
+      '<span class="index-age-icon" aria-hidden="true">!</span>' +
+      '<h2 id="index-age-title">年龄确认</h2>' +
+      '<p class="index-age-question">您是否已年满 18 周岁？</p>' +
+      '<p id="index-age-description">本站包含仅适合成年人浏览的内容。您须年满 18 周岁，并达到所在地规定的成年年龄，方可继续访问。</p>' +
+      '<div class="index-age-actions"><button type="button" data-age-accept>是，我已满 18 岁</button>' +
+      '<button type="button" data-age-decline>否，停止访问</button></div></section>';
+    // 原正文保留在DOM中，仅临时禁止背景操作，关闭时恢复原状态。
+    Array.prototype.forEach.call(document.body.children, function (node) {
+      if (/^(SCRIPT|STYLE|LINK)$/.test(node.tagName)) return;
+      background.push({ node: node, inert: !!node.inert, aria: node.getAttribute('aria-hidden') });
+      node.inert = true;
+      node.setAttribute('aria-hidden', 'true');
+    });
+    document.body.appendChild(overlay);
+    document.documentElement.classList.add('index-age-locked');
+    overlay.querySelector('[data-age-accept]').addEventListener('click', function () {
+      // 无Domain、Expires或Max-Age：当前主机的会话Cookie，不跨域共享确认状态。
+      document.cookie = cookieName + '=1; Path=/; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : '');
+      close();
+    });
+    overlay.querySelector('[data-age-decline]').addEventListener('click', function () {
+      declined = true;
+      overlay.classList.add('index-age-declined');
+      overlay.querySelector('.index-age-dialog').innerHTML = '<h2 id="index-age-title">无法继续访问</h2>' +
+        '<p id="index-age-description">您未满足本站访问条件。请关闭此页面或访问其他网站。</p>';
+      overlay.querySelector('.index-age-dialog').focus();
+    });
+    overlay.querySelector('.index-age-dialog').focus();
+  }
+
+  // 限制键盘焦点在弹窗内，Esc和遮罩点击均不能跳过确认。
+  document.addEventListener('keydown', function (event) {
+    if (!overlay) return;
+    if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); }
+    if (event.key !== 'Tab') return;
+    var buttons = overlay.querySelectorAll('button');
+    if (!buttons.length) { event.preventDefault(); return; }
+    var first = buttons[0], last = buttons[buttons.length - 1];
+    if (event.shiftKey && (document.activeElement === first || !overlay.contains(document.activeElement) || document.activeElement === overlay.firstChild)) {
+      event.preventDefault(); last.focus();
+    } else if (!event.shiftKey && (document.activeElement === last || !overlay.contains(document.activeElement))) {
+      event.preventDefault(); first.focus();
+    }
+  }, true);
+  document.addEventListener('focusin', function (event) {
+    if (overlay && !overlay.contains(event.target)) overlay.querySelector('.index-age-dialog').focus();
+  });
+  // 同域名其他标签页已确认时，切回首页同步关闭；后退缓存恢复时仍检查。
+  function sync() {
+    if (confirmed() && !declined) close();
+    else if (!overlay) show();
+  }
+  window.addEventListener('pageshow', sync);
+  window.addEventListener('focus', sync);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', show);
+  else show();
+}());
